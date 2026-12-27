@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mukaase-api"
+version = "0.1.0"
+description = "Mukaase Studios backend: Django, Wagtail and a public JSON API"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<5.3", # latest LTS supported by Wagtail 8.1
+    "wagtail>=8.1,<8.2",
+    "djangorestframework>=3.18,<4",
+    "psycopg[binary]>=3.3,<4",
+    "django-environ>=0.14,<0.15",
+    "django-cors-headers>=4.9,<5",
+    "django-storages>=1.14,<2",
+    "boto3>=1.45,<2",
+    "gunicorn>=27,<28",
+    "whitenoise>=6.12,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-django>=4.14,<5",
+    "factory-boy>=3.3,<4",
+    "ruff>=0.17,<0.18",
+]
+
+# This is an application, not a library: pip installs the dependencies only.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+pythonpath = ["."]
+testpaths = ["apps"]
+addopts = "-ra --strict-markers --reuse-db"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["**/migrations/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+# dev.py and prod.py extend base.py with a star import.
+"config/settings/*.py" = ["F403", "F405"]

@@ -1,0 +1,52 @@
+# Local services. "docker compose up -d db" starts the database for development.
+# "docker compose --profile api up --build" also runs the production image, to try it
+# out at http://localhost:8080 with the same database.
+name: mukaase
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mukaase}
+      POSTGRES_USER: ${POSTGRES_USER:-mukaase}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mukaase}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Migrations are a separate step here too, as they are in production.
+  migrate:
+    <<: &api
+      profiles: [api]
+      build: ./api
+      image: mukaase-api
+      env_file: .env
+      environment:
+        DATABASE_URL: postgres://${POSTGRES_USER:-mukaase}:${POSTGRES_PASSWORD:-mukaase}@db:5432/${POSTGRES_DB:-mukaase}
+        DJANGO_ALLOWED_HOSTS: localhost
+        DJANGO_HTTPS: "off"
+        WAGTAILADMIN_BASE_URL: http://localhost:8080
+      volumes:
+        # The same uploaded images as "manage.py runserver".
+        - ./api/media:/app/media
+    command: python manage.py migrate --noinput
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    ports:
+      - "127.0.0.1:8080:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
