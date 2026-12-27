@@ -1,0 +1,47 @@
+# The live API on Render, on the free plan. See "The live server" in the README,
+# which also lists what to change before launch.
+services:
+  - type: web
+    name: mukaase-api
+    runtime: docker
+    plan: free
+    region: frankfurt # the closest to Ghana
+    branch: main
+    rootDir: api
+    # Deploy only when the tests in .github/workflows/tests.yml have passed.
+    autoDeployTrigger: checksPass
+    # Doesn't use the database, so that a free Neon database can sleep.
+    healthCheckPath: /api/live/
+    envVars:
+      # Made up by Render when it creates the server.
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      # Render asks for these once, when it creates the server. To change one later,
+      # use the server's Environment page.
+      - key: DATABASE_URL
+        sync: false
+      - key: EMAIL_URL
+        sync: false
+      - key: INQUIRY_NOTIFICATION_EMAILS
+        sync: false
+      - key: MEDIA_ENDPOINT_URL
+        sync: false
+      - key: MEDIA_ACCESS_KEY_ID
+        sync: false
+      - key: MEDIA_SECRET_ACCESS_KEY
+        sync: false
+      - key: MEDIA_DOMAIN
+        sync: false
+      - key: MEDIA_BUCKET
+        value: mukaase-media
+      # Resend's test address. It can only write to the owner of the Resend account.
+      - key: DEFAULT_FROM_EMAIL
+        value: Mukaase Studios <onboarding@resend.dev>
+      # Free servers can't run a command before each deploy, so do it at startup.
+      - key: MIGRATE_ON_START
+        value: "on"
+      # Cloudflare and Render's own proxy are in front of the server.
+      - key: TRUSTED_PROXY_COUNT
+        value: "2"

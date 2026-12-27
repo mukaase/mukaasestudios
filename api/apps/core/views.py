@@ -27,6 +27,13 @@ class HealthView(APIView):
         return Response({"status": "ok", "database": "ok"})
 
 
+class LiveView(APIView):
+    """Report that the API is running, without waking the database."""
+
+    def get(self, request):
+        return Response({"status": "ok"})
+
+
 class SiteSettingsView(APIView):
     """Tagline, contact details and social links."""
 

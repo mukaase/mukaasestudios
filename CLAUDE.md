@@ -181,6 +181,7 @@ least two renditions (e.g. 800w and 1600w) for responsive images.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/health/` | Health check (DB reachable) |
+| GET | `/api/live/` | API running, without using the database (Render's health check) |
 | GET | `/api/v1/site/` | Site settings (tagline, contacts, socials) |
 | GET | `/api/v1/services/` | Active services, ordered |
 | GET | `/api/v1/projects/` | Published projects; filters `?service=<slug>&featured=true`; paginated |
@@ -255,7 +256,10 @@ Each milestone ends with passing tests (`pytest`), clean `ruff check` and
 - Limits: 10 wrong admin passwords per 15 minutes per IP, API requests up to 100 KB
 
 **B6. Deploy the backend**
-- Deploy the API to Render or Railway with managed Postgres
+- Deploy the API to Render with managed Postgres, set up by `render.yaml`. It starts on
+  free plans (Render + Neon, no domain needed) and must be upgraded before launch: a
+  sleeping server can lose enquiries. The steps are in the README
+- GitHub Actions runs the tests on every push; Render deploys `main` only if they pass
 - Run migrations and `seed_content`, create the admin user
 - Document the deploy steps and every env var in README
 

@@ -4,7 +4,7 @@ from django.views.static import serve
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
-from apps.core.views import HealthView, SiteSettingsView
+from apps.core.views import HealthView, LiveView, SiteSettingsView
 from apps.inquiries.views import InquiryCreateView
 from apps.services.views import ServiceListView
 from apps.work.views import ProjectDetailView, ProjectListView
@@ -21,6 +21,7 @@ urlpatterns = [
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("api/health/", HealthView.as_view(), name="health"),
+    path("api/live/", LiveView.as_view(), name="live"),
     path("api/v1/", include((api_v1_urls, "api-v1"))),
 ]
 

@@ -73,6 +73,7 @@ check the email settings below.
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/health/` | Whether the API can reach its database |
+| GET | `/api/live/` | Whether the API is running; leaves the database asleep |
 | GET | `/api/v1/site/` | Tagline, contact details and social links; `""` when not set |
 | GET | `/api/v1/services/` | Active services in admin order; price is a string, or `null` |
 | GET | `/api/v1/projects/` | Published projects in admin order, 12 per page |
@@ -150,13 +151,94 @@ docker compose --profile api up --build
 It runs at http://localhost:8080/admin/. Press Ctrl+C to stop it.
 
 When hosted, run `python manage.py migrate` as a separate step before each new version
-starts. The server refuses to start with the example secrets from `.env.example`.
+starts, or set `MIGRATE_ON_START=on` where that's not possible. The server refuses to start with the example secrets from `.env.example`.
 
 The admin blocks an IP address for 15 minutes after 10 wrong passwords. To let someone
 back in sooner, delete the counted attempts:
 
 ```powershell
 python manage.py shell -c "from apps.core.models import FailedLogin; FailedLogin.objects.all().delete()"
+```
+
+## The live server
+
+The API runs on Render's free plan with a free Neon database, set up by
+[render.yaml](render.yaml). It costs nothing, but it sleeps after 15 minutes without
+visitors and takes a minute or so to wake up. That's fine while the website is being
+built; [upgrade before launch](#before-launch).
+
+### Set it up
+
+Create the accounts first: [Neon](https://neon.com), [Cloudflare](https://dash.cloudflare.com),
+[Resend](https://resend.com) and [Render](https://render.com). Sign up to Resend with the
+address that should receive enquiries: without a domain, it can only write to its owner.
+Keep the values below in a password manager, never in the repo.
+
+1. **Neon:** create a project with **Postgres 17** in **Frankfurt**. Under *Connect*, turn
+   connection pooling off and copy the connection string (`DATABASE_URL`).
+2. **Cloudflare R2:** create a bucket called `mukaase-media`. In its settings, enable the
+   **Public Development URL**; that address without `https://` is `MEDIA_DOMAIN`. Then
+   create an API token with **Object Read & Write** for this bucket only. It shows
+   `MEDIA_ACCESS_KEY_ID`, `MEDIA_SECRET_ACCESS_KEY` and the S3 endpoint
+   (`MEDIA_ENDPOINT_URL`).
+3. **Resend:** create an API key that can only send. `EMAIL_URL` is
+   `smtp+tls://resend:YOUR_API_KEY@smtp.resend.com:2587`. Port 2587 matters: free Render
+   servers block the usual ones.
+4. **Render:** choose **New > Blueprint**, connect this repository and fill in the values
+   it asks for. `INQUIRY_NOTIFICATION_EMAILS` is the address you used for Resend. The
+   first start takes a few minutes, because it creates the database tables.
+5. **Starter content and admin user:** free servers have no command line, so run these on
+   your computer, from `api/` with the virtual environment active. The first line points
+   the commands at the live database, and the last one points them back.
+
+```powershell
+$env:DATABASE_URL = "PASTE_THE_NEON_CONNECTION_STRING"
+python manage.py seed_content
+python manage.py createsuperuser
+Remove-Item Env:DATABASE_URL
+```
+
+The admin is at `/admin/` on the address that Render shows for the server.
+
+### Deploy a change
+
+Push to `main`. GitHub runs the tests, and Render deploys only if they pass. Database
+updates are applied when the new version starts; if one fails, the old version keeps
+running. To undo a change, run `git revert HEAD` and push again.
+
+Render reads new values in `render.yaml` on each push. The ones it asked you for are
+changed on the server's **Environment** page instead.
+
+### Back up the database
+
+Neon's free plan can only go back 6 hours, so download a copy now and then, from the
+repo root. It contains clients' details: keep it private.
+
+```powershell
+docker compose exec db pg_dump --no-owner --no-acl --format=custom --file=/tmp/live.dump "PASTE_THE_NEON_CONNECTION_STRING"
+docker compose cp db:/tmp/live.dump live.dump
+docker compose exec db rm /tmp/live.dump
+```
+
+### Before launch
+
+Free plans aren't suitable for real clients: an enquiry sent while the server sleeps
+could be lost, and the database stops for the rest of the month if it uses up its free
+hours.
+
+1. **Domain:** buy it and add it to Cloudflare. Connect `media.` to the bucket, verify the
+   domain in Resend, and add `api.` to the server in Render. Then set `MEDIA_DOMAIN`,
+   `DEFAULT_FROM_EMAIL`, `DJANGO_ALLOWED_HOSTS`, `WAGTAILADMIN_BASE_URL` and
+   `CORS_ALLOWED_ORIGINS`.
+2. **Server ($7 a month):** in `render.yaml`, change `plan` to `0.5c-512mb` and replace the
+   `MIGRATE_ON_START` setting with this line next to `plan`:
+   `preDeployCommand: python manage.py migrate --noinput`.
+3. **Database ($6.30 a month):** create a Postgres 17 database in Render, in Frankfurt.
+   Make a backup as above, but copy it across before the last line, then change
+   `DATABASE_URL` to the new database's *internal* address:
+
+```powershell
+docker compose exec db pg_restore --no-owner --no-acl --exit-on-error --dbname="PASTE_RENDER'S_EXTERNAL_ADDRESS" /tmp/live.dump
 ```
 
 ## Environment variables
@@ -167,8 +249,8 @@ variables take precedence over the file.
 | Variable | Used for |
 |---|---|
 | `DJANGO_SECRET_KEY` | Django's signing key. Required. |
-| `DJANGO_ALLOWED_HOSTS` | Hostnames the API serves, comma-separated. Production only. |
-| `WAGTAILADMIN_BASE_URL` | Base URL of the backend, used in admin emails. Required. |
+| `DJANGO_ALLOWED_HOSTS` | Hostnames the API serves, comma-separated. Production only; Render's own address is added automatically. |
+| `WAGTAILADMIN_BASE_URL` | Base URL of the backend, used in admin emails. Required, except on Render without a custom domain. |
 | `CORS_ALLOWED_ORIGINS` | Frontend origins allowed to call the API, comma-separated. |
 | `DATABASE_URL` | Postgres connection string for Django. Required. |
 | `EMAIL_URL` | Email account. `consolemail://` prints to the terminal; to send, use `smtp+tls://USER:PASSWORD@HOST:587`. Required. |
@@ -194,6 +276,7 @@ These are for production only:
 | `DJANGO_HSTS_SECONDS` | How long browsers insist on HTTPS. 3600 by default; raise it to 31536000 once the live site has worked for a while. |
 | `WEB_WORKERS` | Copies of the app to run at once, 1 by default. Each needs its own memory. |
 | `PORT` | Port to listen on, 8000 by default. Most hosts set it. |
+| `MIGRATE_ON_START` | `on` applies database updates each time the server starts. For free hosting only, with one worker. |
 | `DJANGO_HTTPS` | `off` runs the production image without HTTPS, on your own computer only. |
 
 `manage.py` and `pytest` use `config.settings.dev`; the WSGI app uses

@@ -111,7 +111,10 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
 # Wagtail
 WAGTAIL_SITE_NAME = "Mukaase Studios"
-WAGTAILADMIN_BASE_URL = env("WAGTAILADMIN_BASE_URL")
+# Render provides the second one, which is right until there's a custom domain.
+WAGTAILADMIN_BASE_URL = env("WAGTAILADMIN_BASE_URL", default="") or env(
+    "RENDER_EXTERNAL_URL"
+)
 WAGTAILADMIN_USER_LOGIN_FORM = "apps.core.forms.LimitedLoginForm"
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
 WAGTAILIMAGES_IMAGE_MODEL = "core.StudioImage"

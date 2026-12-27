@@ -1,9 +1,11 @@
 """Load the production settings the way a server does, in a process of their own."""
 
+import importlib
 import json
 import os
 import subprocess
 import sys
+from unittest.mock import patch
 
 import pytest
 from django.conf import settings as current
@@ -82,6 +84,36 @@ def test_wont_start_with_unsafe_or_missing_settings(env, problem):
 
     assert result.returncode != 0
     assert problem in result.stderr
+
+
+def test_render_provides_its_own_address():
+    render = {
+        "RENDER_EXTERNAL_HOSTNAME": "mukaase-api.onrender.com",
+        "RENDER_EXTERNAL_URL": "https://mukaase-api.onrender.com",
+        "WAGTAILADMIN_BASE_URL": "",
+    }
+    expression = "[settings.ALLOWED_HOSTS, settings.WAGTAILADMIN_BASE_URL]"
+
+    assert evaluate(expression, **render, DJANGO_ALLOWED_HOSTS="") == [
+        ["mukaase-api.onrender.com"],
+        "https://mukaase-api.onrender.com",
+    ]
+    # Both work while a custom domain is being set up.
+    assert evaluate(expression, **render)[0] == [
+        "api.example.com",
+        "mukaase-api.onrender.com",
+    ]
+
+
+@pytest.mark.parametrize("value, migrates", [("on", True), ("", False)])
+def test_database_updates_at_startup_are_optional(monkeypatch, value, migrates):
+    from config import wsgi
+
+    monkeypatch.setenv("MIGRATE_ON_START", value)
+    with patch("django.core.management.call_command") as call_command:
+        importlib.reload(wsgi)
+
+    assert call_command.called == migrates
 
 
 def test_uploads_go_to_the_bucket():

@@ -8,7 +8,10 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *
 
 DEBUG = False
-ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
+# Render's own address for the server. Its health checks use it too.
+if render_host := env("RENDER_EXTERNAL_HOSTNAME", default=""):
+    ALLOWED_HOSTS.append(render_host)
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS is empty: add the API's domain.")
 
@@ -26,7 +29,7 @@ if HTTPS:
 # The host's proxy handles HTTPS and says so in this header.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if HTTPS else None
 SECURE_SSL_REDIRECT = HTTPS
-SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]  # hosts check it over plain HTTP
+SECURE_REDIRECT_EXEMPT = [r"^api/(health|live)/$"]  # hosts check it over plain HTTP
 SESSION_COOKIE_SECURE = HTTPS
 CSRF_COOKIE_SECURE = HTTPS
 # Browsers remember this, so it's hard to undo. Raise it to 31536000 (a year) once

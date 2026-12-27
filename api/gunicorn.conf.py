@@ -11,8 +11,8 @@ workers = int(os.environ.get("WEB_WORKERS") or 1)
 worker_class = "gthread"
 threads = 4
 
-# Large images take a while to upload and resize.
-timeout = 120
+# A free server is slow: starting with a new, empty database takes it two minutes.
+timeout = 300
 
 # Replace workers now and then, so memory used by big images is given back.
 max_requests = 500
