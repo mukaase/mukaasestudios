@@ -130,6 +130,26 @@ def test_uploads_go_to_the_bucket():
     assert served_here is False
 
 
+def test_the_bucket_name_can_be_part_of_its_address():
+    # Neon's buckets share one address, unlike Cloudflare's.
+    neon = {
+        **BUCKET,
+        "MEDIA_ENDPOINT_URL": "https://neon.example.com",
+        "MEDIA_DOMAIN": "neon.example.com/mukaase",
+        "MEDIA_REGION": "eu-central-1",
+    }
+    public, upload = evaluate(
+        "[default_storage.url('mug.webp'),"
+        " default_storage.connection.meta.client.generate_presigned_url("
+        "'put_object', Params={'Bucket': 'mukaase', 'Key': 'mug.webp'})]",
+        **neon,
+    )
+
+    assert public == "https://neon.example.com/mukaase/mug.webp"
+    assert upload.startswith(f"{public}?")
+    assert "eu-central-1" in upload
+
+
 def test_wagtail_can_pass_the_bucket_settings_on_to_delete_a_file():
     # It turns them into JSON, which this does too.
     path, args, options = evaluate("default_storage.deconstruct()", **BUCKET)

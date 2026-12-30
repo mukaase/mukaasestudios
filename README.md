@@ -169,18 +169,18 @@ built; [upgrade before launch](#before-launch).
 
 ### Set it up
 
-Create the accounts first: [Neon](https://neon.com), [Cloudflare](https://dash.cloudflare.com),
-[Resend](https://resend.com) and [Render](https://render.com). Sign up to Resend with the
-address that should receive enquiries: without a domain, it can only write to its owner.
+Create the accounts first: [Neon](https://neon.com), [Resend](https://resend.com) and
+[Render](https://render.com). Sign up to Resend with the address that should receive
+enquiries: without a domain, it can only write to its owner.
 Keep the values below in a password manager, never in the repo.
 
 1. **Neon:** create a project with **Postgres 17** in **Frankfurt**. Under *Connect*, turn
    connection pooling off and copy the connection string (`DATABASE_URL`).
-2. **Cloudflare R2:** create a bucket called `mukaase-media`. In its settings, enable the
-   **Public Development URL**; that address without `https://` is `MEDIA_DOMAIN`. Then
-   create an API token with **Object Read & Write** for this bucket only. It shows
-   `MEDIA_ACCESS_KEY_ID`, `MEDIA_SECRET_ACCESS_KEY` and the S3 endpoint
-   (`MEDIA_ENDPOINT_URL`).
+2. **Images:** in the same Neon project, open *Object storage* and create a **public**
+   bucket called `mukaase-media`. Then open *Connect*, choose the *Storage* tab and
+   *Parameters only*. Copy `AWS_ACCESS_KEY_ID` (`MEDIA_ACCESS_KEY_ID`) and
+   `AWS_SECRET_ACCESS_KEY` (`MEDIA_SECRET_ACCESS_KEY`). The bucket's address and region
+   are in `render.yaml`: change them if you create a new Neon project.
 3. **Resend:** create an API key that can only send. `EMAIL_URL` is
    `smtp+tls://resend:YOUR_API_KEY@smtp.resend.com:2587`. Port 2587 matters: free Render
    servers block the usual ones.
@@ -212,7 +212,8 @@ changed on the server's **Environment** page instead.
 ### Back up the database
 
 Neon's free plan can only go back 6 hours, so download a copy now and then, from the
-repo root. It contains clients' details: keep it private.
+repo root. It contains clients' details: keep it private. It doesn't include the images,
+so keep your originals.
 
 ```powershell
 docker compose exec db pg_dump --no-owner --no-acl --format=custom --file=/tmp/live.dump "PASTE_THE_NEON_CONNECTION_STRING"
@@ -226,8 +227,7 @@ Free plans aren't suitable for real clients: an enquiry sent while the server sl
 could be lost, and the database stops for the rest of the month if it uses up its free
 hours.
 
-1. **Domain:** buy it and add it to Cloudflare. Connect `media.` to the bucket, verify the
-   domain in Resend, and add `api.` to the server in Render. Then set `MEDIA_DOMAIN`,
+1. **Domain:** buy it, verify it in Resend, and add `api.` to the server in Render. Then set
    `DEFAULT_FROM_EMAIL`, `DJANGO_ALLOWED_HOSTS`, `WAGTAILADMIN_BASE_URL` and
    `CORS_ALLOWED_ORIGINS`.
 2. **Server ($7 a month):** in `render.yaml`, change `plan` to `0.5c-512mb` and replace the
@@ -240,6 +240,10 @@ hours.
 ```powershell
 docker compose exec db pg_restore --no-owner --no-acl --exit-on-error --dbname="PASTE_RENDER'S_EXTERNAL_ADDRESS" /tmp/live.dump
 ```
+
+4. **Images:** Neon sends every image from Frankfurt and stores up to 5 GB for free. Put a
+   CDN in front of the bucket, or copy the images to Cloudflare R2, then change the
+   `MEDIA_` settings. Keep the Neon project for as long as the images are in it.
 
 ## Environment variables
 
@@ -271,8 +275,8 @@ These are for production only:
 |---|---|
 | `MEDIA_BUCKET` | S3-compatible bucket for uploaded files. Without it they are lost on the next deploy. |
 | `MEDIA_ENDPOINT_URL`, `MEDIA_ACCESS_KEY_ID`, `MEDIA_SECRET_ACCESS_KEY` | The bucket's address and keys. Required with a bucket. |
-| `MEDIA_DOMAIN` | The bucket's public domain, without `https://`. Required with a bucket. |
-| `MEDIA_REGION` | `auto` (default) suits Cloudflare R2. |
+| `MEDIA_DOMAIN` | The bucket's public address, without `https://`. On Neon it ends with the bucket's name. Required with a bucket. |
+| `MEDIA_REGION` | The bucket's region. Neon needs it, such as `eu-central-1`; `auto` (default) suits Cloudflare R2. |
 | `DJANGO_HSTS_SECONDS` | How long browsers insist on HTTPS. 3600 by default; raise it to 31536000 once the live site has worked for a while. |
 | `WEB_WORKERS` | Copies of the app to run at once, 1 by default. Each needs its own memory. |
 | `PORT` | Port to listen on, 8000 by default. Most hosts set it. |

@@ -52,7 +52,7 @@ STORAGES = {
     },
 }
 
-# Uploaded files go to an S3-compatible bucket, such as Cloudflare R2.
+# Uploaded files go to an S3-compatible bucket, such as Neon or Cloudflare R2.
 if bucket := env("MEDIA_BUCKET", default=""):
     for name in [
         "MEDIA_ENDPOINT_URL",

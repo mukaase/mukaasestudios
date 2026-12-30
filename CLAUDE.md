@@ -48,7 +48,7 @@ Backend: Django + Wagtail (admin/CMS) + Django REST Framework, in Docker
 PostgreSQL (managed: Neon, Supabase or Render)
 
 Side services:
-  - Media: S3-compatible bucket + CDN (e.g. Cloudflare R2) via django-storages
+  - Media: S3-compatible bucket via django-storages (Neon for now; add a CDN by launch)
   - Video: embedded from YouTube / Vimeo / Mux (never self-hosted)
   - Alerts: email on every new enquiry (Resend or any SMTP), with a WhatsApp reply link
 ```

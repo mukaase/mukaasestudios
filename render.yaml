@@ -26,16 +26,20 @@ services:
         sync: false
       - key: INQUIRY_NOTIFICATION_EMAILS
         sync: false
-      - key: MEDIA_ENDPOINT_URL
-        sync: false
       - key: MEDIA_ACCESS_KEY_ID
         sync: false
       - key: MEDIA_SECRET_ACCESS_KEY
         sync: false
-      - key: MEDIA_DOMAIN
-        sync: false
+      # The bucket for uploaded images, in the Neon project. Anyone can view the images,
+      # so these addresses aren't secret.
       - key: MEDIA_BUCKET
         value: mukaase-media
+      - key: MEDIA_REGION
+        value: eu-central-1
+      - key: MEDIA_ENDPOINT_URL
+        value: https://br-soft-firefly-bhrrssma.storage.c-10.eu-central-1.aws.neon.tech
+      - key: MEDIA_DOMAIN
+        value: br-soft-firefly-bhrrssma.storage.c-10.eu-central-1.aws.neon.tech/mukaase-media
       # Resend's test address. It can only write to the owner of the Resend account.
       - key: DEFAULT_FROM_EMAIL
         value: Mukaase Studios <onboarding@resend.dev>
