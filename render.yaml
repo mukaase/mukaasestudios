@@ -46,6 +46,7 @@ services:
       # Free servers can't run a command before each deploy, so do it at startup.
       - key: MIGRATE_ON_START
         value: "on"
-      # Cloudflare and Render's own proxy are in front of the server.
+      # On Render, X-Forwarded-For ends with the visitor and two proxies, whose addresses
+      # keep changing. So the visitor is third from the end.
       - key: TRUSTED_PROXY_COUNT
-        value: "2"
+        value: "3"

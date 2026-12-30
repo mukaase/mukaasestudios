@@ -7,7 +7,7 @@ from rest_framework.throttling import BaseThrottle
 
 def get_ip_hash(request) -> str:
     """Recognise a visitor again without keeping their IP address."""
-    # DRF knows how to find the real address behind TRUSTED_PROXY_COUNT proxies.
+    # DRF finds the real address in X-Forwarded-For, using TRUSTED_PROXY_COUNT.
     # There is none when code, rather than a visitor, makes the request.
     ip = BaseThrottle().get_ident(request) or ""
     return hmac.new(

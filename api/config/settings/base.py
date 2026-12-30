@@ -129,8 +129,8 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["apps.core.parsers.LimitedJSONParser"],
     "DEFAULT_AUTHENTICATION_CLASSES": [],
-    # How many proxies sit in front of the server. The rate limit needs it to tell
-    # visitors apart, and to ignore a made-up X-Forwarded-For header.
+    # Where the visitor's address is in X-Forwarded-For, counted from the end. The
+    # limits need it to tell visitors apart, and to ignore a made-up address.
     "NUM_PROXIES": env.int("TRUSTED_PROXY_COUNT", default=0),
 }
 

@@ -262,7 +262,7 @@ variables take precedence over the file.
 | `INQUIRY_NOTIFICATION_EMAILS` | Who is told about new enquiries, comma-separated. Required. |
 | `IP_HASH_SALT` | Secret used to scramble visitors' IP addresses. Required. |
 | `TURNSTILE_SECRET_KEY` | Turns on the Cloudflare Turnstile check. Optional. |
-| `TRUSTED_PROXY_COUNT` | Proxies in front of the server; 0 locally. If it's wrong when hosted, all visitors can end up sharing one enquiry limit and one login limit. |
+| `TRUSTED_PROXY_COUNT` | Where the visitor's address is in `X-Forwarded-For`, counted from the end; 0 locally, 3 on Render. If it's wrong when hosted, the enquiry and login limits can stop working, or all visitors can end up sharing them. |
 | `FRONTEND_REVALIDATE_URL` | Where the website listens for refresh requests. Empty turns them off. |
 | `REVALIDATE_SECRET` | Secret shared with the website. Required with the address above. |
 | `MAX_IMAGE_MEGAPIXELS` | Largest image that can be uploaded; 25 fits in 512 MB of memory. Allow 10 MB for each extra megapixel. |

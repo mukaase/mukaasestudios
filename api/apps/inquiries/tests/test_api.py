@@ -225,6 +225,20 @@ def test_a_made_up_address_does_not_avoid_the_limit(send):
     assert send(x_forwarded_for="203.0.113.99").status_code == 429
 
 
+def test_limit_behind_the_proxies_on_render(send, settings):
+    settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 3}
+
+    def send_from(visitor, number):
+        # A made-up address, the real one, then two proxies that change every time.
+        chain = f"192.0.2.{number}, {visitor}, 172.68.0.{number}, 10.0.0.{number}"
+        return send(x_forwarded_for=chain).status_code
+
+    codes = [send_from("203.0.113.5", number) for number in range(6)]
+
+    assert codes == [201] * 5 + [429]
+    assert send_from("203.0.113.6", 7) == 201
+
+
 def test_ip_address_is_never_stored(send):
     send()
 
