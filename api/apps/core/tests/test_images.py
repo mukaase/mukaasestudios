@@ -41,6 +41,28 @@ def test_upload_with_a_description(admin_client):
     assert StudioImage.objects.get().description == "Orange mug with the studio logo"
 
 
+def test_adding_several_images_asks_for_descriptions_afterwards(admin_client):
+    file = SimpleUploadedFile("mug.jpg", jpeg((300, 200)))
+    response = admin_client.post(
+        reverse("wagtailimages:add_multiple"), {"title": "Mug", "files[]": file}
+    )
+    upload_id = response.json()["uploaded_file_id"]
+    assert not StudioImage.objects.exists()
+
+    prefix = f"uploaded-image-{upload_id}"
+    response = admin_client.post(
+        reverse("wagtailimages:create_multiple_from_uploaded_image", args=[upload_id]),
+        {
+            f"{prefix}-title": "Mug",
+            f"{prefix}-description": "Orange mug",
+            f"{prefix}-collection": 1,
+        },
+    )
+
+    assert response.json()["success"]
+    assert StudioImage.objects.get().description == "Orange mug"
+
+
 def test_upload_limit_is_20_mb(settings):
     assert settings.WAGTAILIMAGES_MAX_UPLOAD_SIZE == 20 * 1024 * 1024
 

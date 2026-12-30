@@ -23,6 +23,10 @@ class LimitedLoginForm(LoginForm):
 class StudioImageForm(BaseImageForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Images dragged into the admin get their description afterwards, in a form
+        # without the file.
+        if "file" not in self.fields:
+            return
         pixels = settings.WAGTAILIMAGES_MAX_IMAGE_PIXELS
         side = int(pixels**0.5)
         limit = f"{pixels // 10**6} megapixels, such as {side} × {side} pixels"
