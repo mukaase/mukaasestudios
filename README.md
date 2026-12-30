@@ -206,6 +206,9 @@ Push to `main`. GitHub runs the tests, and Render deploys only if they pass. Dat
 updates are applied when the new version starts; if one fails, the old version keeps
 running. To undo a change, run `git revert HEAD` and push again.
 
+A change to `render.yaml` is different: Render applies it at once, before the tests have
+finished. Run the tests yourself before pushing one.
+
 Render reads new values in `render.yaml` on each push. The ones it asked you for are
 changed on the server's **Environment** page instead.
 
