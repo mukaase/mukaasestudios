@@ -50,6 +50,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             "x_url",
             "snapchat_url",
             "youtube_url",
+            "pinterest_url",
             "behance_url",
             "linkedin_url",
         ]

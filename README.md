@@ -28,7 +28,7 @@ python manage.py seed_content
 python manage.py createsuperuser
 ```
 
-`seed_content` adds the default site settings, three starter services and the Work
+`seed_content` adds the default site settings, four starter services and the Work
 page. It's safe to run again: it never changes content that is already there. Add
 `--samples` for two published sample projects to develop with (not for the live site).
 

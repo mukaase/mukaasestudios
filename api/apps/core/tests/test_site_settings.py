@@ -27,6 +27,7 @@ def test_defaults(client):
         "x_url": "",
         "snapchat_url": "",
         "youtube_url": "",
+        "pinterest_url": "",
         "behance_url": "",
         "linkedin_url": "",
     }
@@ -42,6 +43,7 @@ def test_saved_values(client, site):
         "x_url": "https://x.com/example",
         "snapchat_url": "https://snapchat.com/add/example",
         "youtube_url": "https://youtube.com/@example",
+        "pinterest_url": "https://pinterest.com/example",
         "behance_url": "https://behance.net/example",
         "linkedin_url": "https://linkedin.com/company/example",
     }

@@ -84,6 +84,7 @@ class SiteSettings(BaseSiteSetting):
     x_url = models.URLField("X", blank=True)
     snapchat_url = models.URLField("Snapchat", blank=True)
     youtube_url = models.URLField("YouTube", blank=True)
+    pinterest_url = models.URLField("Pinterest", blank=True)
     behance_url = models.URLField("Behance", blank=True)
     linkedin_url = models.URLField("LinkedIn", blank=True)
 
@@ -100,6 +101,7 @@ class SiteSettings(BaseSiteSetting):
                 FieldPanel("x_url"),
                 FieldPanel("snapchat_url"),
                 FieldPanel("youtube_url"),
+                FieldPanel("pinterest_url"),
                 FieldPanel("behance_url"),
                 FieldPanel("linkedin_url"),
             ],

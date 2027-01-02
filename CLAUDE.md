@@ -6,7 +6,7 @@ project. When something here is unclear or seems wrong, ask before guessing.
 ## 1. What we're building
 
 Mukaase Studios is a creative studio in Ghana offering **graphic design, brand
-identity and web development**. "Mukaase" means *kitchen* in Akan: the place
+identity, motion graphics and web development**. "Mukaase" means *kitchen* in Akan: the place
 where raw ingredients become a finished meal. The kitchen is a metaphor only;
 the studio is not a food business, and nothing should look like a restaurant.
 
@@ -118,7 +118,7 @@ Currency is Ghana cedis (GHS). All models get `created_at` / `updated_at` where 
 - `whatsapp_number` (international format without +, e.g. 233241234567)
 - `email`
 - `instagram_url`, `tiktok_url`, `x_url`, `snapchat_url`, `youtube_url`,
-  `behance_url`, `linkedin_url` (optional)
+  `pinterest_url`, `behance_url`, `linkedin_url` (optional)
 
 ### services.Service (Wagtail snippet, orderable)
 - `name`, `slug` (unique)
@@ -128,7 +128,7 @@ Currency is Ghana cedis (GHS). All models get `created_at` / `updated_at` where 
 - `starting_price_ghs` (Decimal, nullable; shown as "from GHS …")
 - `sort_order`, `is_active`
 
-Seed: Graphic design, Brand identity, Web development.
+Seed: Graphic design, Brand identity, Motion graphics, Web development.
 
 ### core.StudioImage (custom Wagtail image model)
 - Wagtail's own image fields, with `description` required: it is the alt text in the API
@@ -230,7 +230,7 @@ Each milestone ends with passing tests (`pytest`), clean `ruff check` and
 **B2. Site settings and services**
 - SiteSettings and Service snippet, admin ordering
 - `GET /api/v1/site/` and `GET /api/v1/services/`
-- Management command `seed_content` adding the three services and default settings
+- Management command `seed_content` adding the four services and default settings
 - Tests for serializers, ordering and inactive filtering
 
 **B3. Work (case studies)**

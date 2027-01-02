@@ -15,6 +15,7 @@ def test_adds_settings_and_services():
     assert list(Service.objects.values_list("name", "is_active")) == [
         ("Graphic design", True),
         ("Brand identity", True),
+        ("Motion graphics", True),
         ("Web development", True),
     ]
     for service in Service.objects.all():
@@ -35,6 +36,7 @@ def test_running_again_keeps_edits():
     assert list(Service.objects.values_list("name", flat=True)) == [
         "Design",
         "Brand identity",
+        "Motion graphics",
     ]
 
 

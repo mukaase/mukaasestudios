@@ -37,6 +37,19 @@ SERVICES = [
         ],
     },
     {
+        "name": "Motion graphics",
+        "slug": "motion-graphics",
+        "short_description": (
+            "Your logo, flyers and messages in motion, made for social media and "
+            "screens."
+        ),
+        "deliverables": [
+            "Animated logos",
+            "Animated flyers",
+            "Short social media videos",
+        ],
+    },
+    {
         "name": "Web development",
         "slug": "web-development",
         "short_description": (
